@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="%23081522"/><text x="32" y="42" text-anchor="middle" font-family="Arial" font-size="32" font-weight="900" fill="%23b7f34a">A</text></svg>' />
+    <title>AMD Chatbot Widget Demo</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #f4f8f7; color: #081522; font-family: Inter, system-ui, sans-serif; }
+      nav { display: flex; align-items: center; justify-content: space-between; padding: 24px 7vw; }
+      .brand { display: flex; align-items: center; gap: 12px; font-weight: 900; }
+      .brand-mark { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 14px; background: #081522; color: #b7f34a; }
+      .nav-items { display: flex; gap: 28px; color: #718087; font-size: 13px; font-weight: 700; }
+      main { min-height: calc(100vh - 88px); padding: 10vh 7vw 70px; background: radial-gradient(circle at 75% 15%, rgba(35,199,217,.18), transparent 26%), radial-gradient(circle at 15% 80%, rgba(183,243,74,.22), transparent 25%); }
+      .eyebrow { color: #078798; font-size: 11px; font-weight: 900; letter-spacing: .18em; text-transform: uppercase; }
+      h1 { max-width: 760px; margin: 18px 0; font-size: clamp(50px, 8vw, 108px); line-height: .92; letter-spacing: -.075em; }
+      p { max-width: 560px; color: #607079; font-size: 16px; line-height: 1.8; }
+      .cards { display: grid; max-width: 780px; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 54px; }
+      .card { padding: 22px; border: 1px solid #dfe9e7; border-radius: 24px; background: rgba(255,255,255,.75); }
+      .card b { display: block; margin-bottom: 8px; }
+      .card span { color: #829095; font-size: 12px; line-height: 1.6; }
+      @media (max-width: 720px) { .nav-items { display: none; } .cards { grid-template-columns: 1fr; } main { padding-top: 7vh; } }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <div class="brand"><span class="brand-mark">A</span> AMD AI Solutions</div>
+      <div class="nav-items"><span>Solutions</span><span>Work</span><span>Insights</span><span>Contact</span></div>
+    </nav>
+    <main>
+      <div class="eyebrow">Static website embed test</div>
+      <h1>Useful AI, built around real work.</h1>
+      <p>Đây là trang demo độc lập để kiểm tra widget không làm ảnh hưởng CSS website cha. Mở nút chat ở góc dưới để thử fallback conversation.</p>
+      <div class="cards">
+        <div class="card"><b>AI Agents</b><span>Workflow rõ ràng, đo được và có kiểm soát.</span></div>
+        <div class="card"><b>Knowledge Systems</b><span>Biến tài liệu nội bộ thành hỗ trợ hữu ích.</span></div>
+        <div class="card"><b>Automation</b><span>Giảm thao tác lặp lại trong vận hành.</span></div>
+      </div>
+    </main>
+    <script>
+      window.AMDChatbotConfig = {
+        apiBaseUrl: "http://localhost:8000/api",
+        position: "bottom-right",
+        language: "VI",
+        botName: "Ami by AMD",
+        welcomeMessage: "Xin chào, tôi là Ami. Anh/chị muốn khám phá giải pháp AI nào?"
+      };
+    </script>
+    <script type="module" src="/src/widget.js"></script>
+  </body>
+</html>

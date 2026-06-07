@@ -1,0 +1,808 @@
+openapi: 3.1.0
+info:
+  title: AMD AI Solutions Chatbot API
+  version: 0.2.0
+  description: Contract used by the Intern B admin dashboard and embeddable widget.
+servers:
+  - url: http://localhost:8000/api
+security:
+  - bearerAuth: []
+tags:
+  - name: Auth
+  - name: Documents
+  - name: Leads
+  - name: FollowUps
+  - name: Settings
+  - name: Widget
+  - name: Notifications
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Login admin user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: JWT and admin profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+  /documents:
+    get:
+      tags: [Documents]
+      summary: List knowledge base documents
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: Document list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Document"
+                  total:
+                    type: integer
+  /documents/upload:
+    post:
+      tags: [Documents]
+      summary: Upload a document for ingest
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Uploaded document
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Document"
+  /documents/{id}:
+    delete:
+      tags: [Documents]
+      summary: Delete document and related chunks
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204":
+          description: Deleted
+  /documents/{id}/reindex:
+    post:
+      tags: [Documents]
+      summary: Re-index document
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Updated document
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Document"
+  /documents/{id}/chunks:
+    get:
+      tags: [Documents]
+      summary: Preview indexed chunks
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Chunk list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  chunks:
+                    type: array
+                    items:
+                      type: string
+  /leads:
+    get:
+      tags: [Leads]
+      summary: List leads
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [newest, oldest]
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: Lead list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Lead"
+                  total:
+                    type: integer
+  /leads/{id}:
+    get:
+      tags: [Leads]
+      summary: Get lead detail
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Lead detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+  /leads/{id}/status:
+    patch:
+      tags: [Leads]
+      summary: Update lead status
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  $ref: "#/components/schemas/LeadStatus"
+      responses:
+        "200":
+          description: Updated lead
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+  /leads/{id}/notes:
+    patch:
+      tags: [Leads]
+      summary: Update internal notes
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                notes:
+                  type: string
+      responses:
+        "200":
+          description: Updated lead
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+  /leads/{id}/follow-ups:
+    get:
+      tags: [Leads]
+      summary: List follow-ups for a lead
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Follow-up list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/FollowUp"
+  /follow-ups:
+    get:
+      tags: [FollowUps]
+      summary: List follow-up jobs
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Follow-up jobs
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/FollowUp"
+    post:
+      tags: [FollowUps]
+      summary: Create a manual follow-up job
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFollowUpRequest"
+      responses:
+        "200":
+          description: Created follow-up job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FollowUp"
+  /follow-ups/{id}/result:
+    patch:
+      tags: [FollowUps]
+      summary: Update follow-up result
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [pending, sent, failed, cancelled]
+                result_note:
+                  type: string
+      responses:
+        "200":
+          description: Updated follow-up
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FollowUp"
+  /settings:
+    get:
+      tags: [Settings]
+      summary: Get admin settings
+      responses:
+        "200":
+          description: Settings bundle
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+  /settings/chatbot:
+    patch:
+      tags: [Settings]
+      summary: Update chatbot settings
+      requestBody:
+        $ref: "#/components/requestBodies/ChatbotSettings"
+      responses:
+        "200":
+          description: Updated chatbot settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatbotSettings"
+  /settings/lead-fields:
+    patch:
+      tags: [Settings]
+      summary: Replace lead field settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: "#/components/schemas/LeadField"
+      responses:
+        "200":
+          description: Updated lead fields
+  /settings/email-notification:
+    patch:
+      tags: [Settings]
+      summary: Update email notification settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailNotificationSettings"
+      responses:
+        "200":
+          description: Updated email settings
+  /settings/email-notification/test:
+    post:
+      tags: [Settings]
+      summary: Send a test lead notification email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailNotificationSettings"
+      responses:
+        "200":
+          description: Test request accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  message:
+                    type: string
+  /settings/follow-up-rules:
+    get:
+      tags: [Settings]
+      summary: List follow-up rules
+      responses:
+        "200":
+          description: Rule list
+    put:
+      tags: [Settings]
+      summary: Bulk replace follow-up rules from admin settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rules]
+              properties:
+                rules:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/FollowUpRule"
+      responses:
+        "200":
+          description: Updated rules
+  /widget/config:
+    get:
+      tags: [Widget]
+      security: []
+      summary: Public widget runtime config
+      responses:
+        "200":
+          description: Public runtime settings without secrets
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicWidgetConfig"
+  /chat/message:
+    post:
+      tags: [Widget]
+      security: []
+      summary: Send visitor message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatMessageRequest"
+      responses:
+        "200":
+          description: Bot response and lead collection state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatMessageResponse"
+  /notifications:
+    get:
+      tags: [Notifications]
+      summary: List admin notifications
+      responses:
+        "200":
+          description: Notification list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [notifications]
+                properties:
+                  notifications:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Notification"
+  /notifications/{id}/read:
+    patch:
+      tags: [Notifications]
+      summary: Mark one notification as read
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Updated notification
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [notification]
+                properties:
+                  notification:
+                    $ref: "#/components/schemas/Notification"
+  /notifications/read-all:
+    patch:
+      tags: [Notifications]
+      summary: Mark all notifications as read
+      responses:
+        "200":
+          description: Updated notification list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [notifications]
+                properties:
+                  notifications:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Notification"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        default: 20
+  requestBodies:
+    ChatbotSettings:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ChatbotSettings"
+  schemas:
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+    LoginResponse:
+      type: object
+      required: [access_token, user]
+      properties:
+        access_token:
+          type: string
+        token_type:
+          type: string
+          default: bearer
+        user:
+          $ref: "#/components/schemas/AdminUser"
+    AdminUser:
+      type: object
+      required: [id, name, email]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+    Document:
+      type: object
+      required: [id, filename, status, uploaded_at]
+      properties:
+        id:
+          type: string
+        filename:
+          type: string
+        type:
+          type: string
+        status:
+          type: string
+          enum: [indexing, ready, error]
+        chunk_count:
+          type: integer
+        uploaded_at:
+          type: string
+          format: date-time
+    LeadStatus:
+      type: string
+      enum: [NEW, CONTACTED, CONSULTING, QUOTED, NEGOTIATING, WON, LOST, COLD]
+    Lead:
+      type: object
+      required: [id, name, contact, status, created_at]
+      properties:
+        id:
+          type: string
+        session_id:
+          type: string
+        name:
+          type: string
+        contact:
+          type: string
+        project_type:
+          type: string
+        status:
+          $ref: "#/components/schemas/LeadStatus"
+        created_at:
+          type: string
+          format: date-time
+        next_followup_at:
+          type: string
+          format: date-time
+          nullable: true
+        notes:
+          type: string
+        fields:
+          type: object
+          additionalProperties: true
+        chat_log:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatMessage"
+    FollowUp:
+      type: object
+      required: [id, lead_id, scheduled, status]
+      properties:
+        id:
+          type: string
+        lead_id:
+          type: string
+        lead_name:
+          type: string
+        type:
+          type: string
+          enum: [email_customer, email_internal, reminder_internal]
+        scheduled:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [pending, sent, failed, cancelled]
+        result_note:
+          type: string
+    CreateFollowUpRequest:
+      type: object
+      required: [lead_id, type, scheduled]
+      properties:
+        lead_id:
+          type: string
+        lead_name:
+          type: string
+        type:
+          type: string
+          enum: [email_customer, email_internal, reminder_internal]
+        scheduled:
+          type: string
+          format: date-time
+        status:
+          type: string
+          default: pending
+        result_note:
+          type: string
+    Settings:
+      type: object
+      required: [chatbot, lead_fields, email_notification, followup_rules]
+      properties:
+        chatbot:
+          $ref: "#/components/schemas/ChatbotSettings"
+        lead_fields:
+          type: array
+          items:
+            $ref: "#/components/schemas/LeadField"
+        email_notification:
+          $ref: "#/components/schemas/EmailNotificationSettings"
+        followup_rules:
+          type: array
+          items:
+            $ref: "#/components/schemas/FollowUpRule"
+        integrations:
+          type: array
+          items:
+            type: object
+    ChatbotSettings:
+      type: object
+      properties:
+        bot_name:
+          type: string
+        avatar_url:
+          type: string
+        welcome_message:
+          type: string
+        handoff_message:
+          type: string
+        zalo_number:
+          type: string
+        calendly_link:
+          type: string
+        default_language:
+          type: string
+          enum: [VI, EN]
+        working_hours:
+          type: object
+          properties:
+            start:
+              type: string
+            end:
+              type: string
+            timezone:
+              type: string
+    PublicWidgetConfig:
+      allOf:
+        - $ref: "#/components/schemas/ChatbotSettings"
+        - type: object
+          properties:
+            position:
+              type: string
+              enum: [bottom-right, bottom-left]
+    LeadField:
+      type: object
+      required: [id, key, label, enabled, requirement]
+      properties:
+        id:
+          type: string
+        key:
+          type: string
+        label:
+          type: string
+        enabled:
+          type: boolean
+        requirement:
+          type: string
+          enum: [required, optional, if_suitable]
+    EmailNotificationSettings:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        receiver_email:
+          type: string
+          format: email
+        provider:
+          type: string
+          enum: [sendgrid, smtp]
+        template:
+          type: string
+    FollowUpRule:
+      type: object
+      required: [id, trigger_status, delay_days, action_type, template, is_active]
+      properties:
+        id:
+          type: string
+        trigger_status:
+          $ref: "#/components/schemas/LeadStatus"
+        delay_days:
+          type: integer
+        action_type:
+          type: string
+          enum: [email_customer, email_internal, reminder_internal]
+        template:
+          type: string
+        is_active:
+          type: boolean
+    ChatMessage:
+      type: object
+      required: [role, content, timestamp]
+      properties:
+        role:
+          type: string
+          enum: [bot, user]
+        content:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+    ChatMessageRequest:
+      type: object
+      required: [session_id, message]
+      properties:
+        session_id:
+          type: string
+        message:
+          type: string
+        language:
+          type: string
+          enum: [VI, EN]
+        source:
+          type: string
+          enum: [widget, admin_preview]
+        page_url:
+          type: string
+        user_agent:
+          type: string
+    ChatMessageResponse:
+      type: object
+      required: [message, session_id, lead_state]
+      properties:
+        message:
+          $ref: "#/components/schemas/ChatMessage"
+        session_id:
+          type: string
+        lead_state:
+          type: string
+          enum: [IDLE, COLLECTING, COMPLETE]
+        collected_fields:
+          type: object
+          additionalProperties: true
+        handoff:
+          type: boolean
+    Notification:
+      type: object
+      required: [id, type, title, message, created_at, read]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [lead, followup, knowledge, settings, system]
+        title:
+          type: string
+        message:
+          type: string
+        href:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        read:
+          type: boolean
+    ErrorResponse:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: object

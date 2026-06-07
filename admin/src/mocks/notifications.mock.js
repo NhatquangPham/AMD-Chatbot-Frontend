@@ -1,0 +1,38 @@
+export const mockNotifications = [
+  {
+    id: "NT-3001",
+    type: "lead",
+    title: "Lead mới từ widget",
+    message: "Nguyễn Hoàng Nam vừa để lại nhu cầu tư vấn chatbot CSKH.",
+    href: "/leads/LD-1048",
+    created_at: "2026-06-06T10:34:00+07:00",
+    read: false,
+  },
+  {
+    id: "NT-3002",
+    type: "followup",
+    title: "Follow-up đến hạn",
+    message: "Phạm Khánh Linh có follow-up email đang chờ xử lý.",
+    href: "/follow-ups",
+    created_at: "2026-06-06T08:30:00+07:00",
+    read: false,
+  },
+  {
+    id: "NT-3003",
+    type: "knowledge",
+    title: "Knowledge Base đã index xong",
+    message: "amd-ai-solutions-overview.pdf đã sẵn sàng cho RAG preview.",
+    href: "/knowledge-base",
+    created_at: "2026-06-04T09:12:00+07:00",
+    read: true,
+  },
+  {
+    id: "NT-3004",
+    type: "settings",
+    title: "Email notification đang dùng mock",
+    message: "Kết nối SendGrid thật sẽ hoạt động khi backend cung cấp credential qua environment.",
+    href: "/settings",
+    created_at: "2026-06-03T15:20:00+07:00",
+    read: true,
+  },
+];

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Minimal AMD Widget Embed</title>
+  </head>
+  <body>
+    <h1>Minimal widget embed</h1>
+    <p>Build widget trước, sau đó mở file này qua static server.</p>
+    <script>
+      window.AMDChatbotConfig = {
+        apiBaseUrl: "http://localhost:8000/api",
+        position: "bottom-right",
+        language: "VI"
+      };
+    </script>
+    <script src="../widget/dist/chatbot-widget.js"></script>
+  </body>
+</html>
+

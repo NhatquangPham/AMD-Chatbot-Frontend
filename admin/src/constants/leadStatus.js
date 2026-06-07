@@ -1,0 +1,13 @@
+export const LEAD_STATUS = {
+  NEW: "NEW",
+  CONTACTED: "CONTACTED",
+  CONSULTING: "CONSULTING",
+  QUOTED: "QUOTED",
+  NEGOTIATING: "NEGOTIATING",
+  WON: "WON",
+  LOST: "LOST",
+  COLD: "COLD",
+};
+
+export const LEAD_STATUS_OPTIONS = Object.values(LEAD_STATUS);
+

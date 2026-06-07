@@ -1,0 +1,27 @@
+{
+  "name": "amd-ai-solutions-chatbot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Intern B foundation for the AMD AI Solutions Website Chatbot.",
+  "workspaces": [
+    "admin",
+    "widget"
+  ],
+  "scripts": {
+    "dev:admin": "npm --workspace admin run dev",
+    "dev:widget": "npm --workspace widget run dev",
+    "build:admin": "npm --workspace admin run build",
+    "build:widget": "npm --workspace widget run build",
+    "build": "npm run build:admin && npm run build:widget",
+    "check:structure": "node scripts/check-structure.mjs",
+    "test:frontend": "node scripts/frontend-smoke.mjs",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.60.0"
+  }
+}

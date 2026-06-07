@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AMD Website Widget Embed</title>
+    <style>
+      body { margin: 0; background: #081522; color: white; font-family: system-ui, sans-serif; }
+      main { min-height: 100vh; padding: 10vw; background: radial-gradient(circle at 75% 20%, #123d4a, transparent 30%); }
+      h1 { max-width: 850px; margin: 0; font-size: clamp(54px, 10vw, 120px); line-height: .9; letter-spacing: -.07em; }
+      p { max-width: 560px; color: #a8bbc2; line-height: 1.8; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>AI that earns its place in the workflow.</h1>
+      <p>Demo bối cảnh tối để kiểm tra widget giữ được độ tương phản và không bị CSS website cha ảnh hưởng.</p>
+    </main>
+    <script>
+      window.AMDChatbotConfig = {
+        apiBaseUrl: "http://localhost:8000/api",
+        position: "bottom-left",
+        language: "VI",
+        botName: "AMD AI Consultant"
+      };
+    </script>
+    <script src="../widget/dist/chatbot-widget.js"></script>
+  </body>
+</html>
+
